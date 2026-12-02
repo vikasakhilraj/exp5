@@ -10,20 +10,22 @@ pipeline {
 
         stage('Push Docker Image') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'dockerhub_credentials',
-                    usernameVariable: 'USERNAME', passwordVariable: 'PASSWORD')]) {
-                    bat 'docker login -u %USERNAME% -p %PASSWORD%'
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub_credentials',
+                    usernameVariable: 'USERNAME',
+                    passwordVariable: 'PASSWORD'
+                )]) {
+                    bat 'echo %PASSWORD%| docker login -u %USERNAME% --password-stdin'
                     bat 'docker push vikasshaiva/demoobook:v1'
                 }
             }
         }
 
-       stage('Run Container') {
-    steps {
-        bat 'docker rm -f demoobook || exit 0'
-        bat 'docker run -d --name vikasapp -p 9090:80 vikasshaiva/demoobook:v1'
-    }
-}
-
+        stage('Run Container') {
+            steps {
+                bat 'docker rm -f vikasapp || exit 0'
+                bat 'docker run -d --name vikasapp -p 9090:80 vikasshaiva/demoobook:v1'
+            }
+        }
     }
 }
