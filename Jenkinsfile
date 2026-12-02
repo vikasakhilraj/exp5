@@ -8,19 +8,18 @@ pipeline {
             }
         }
 
-                stage('Push Docker Image') {
+        stage('Push Docker Image') {
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub_credentials',
                     usernameVariable: 'USERNAME',
                     passwordVariable: 'PASSWORD'
                 )]) {
-                    bat 'echo %PASSWORD%|docker login -u %USERNAME% --password-stdin'
+                    powershell 'Write-Output $env:PASSWORD | docker login -u $env:USERNAME --password-stdin'
                     bat 'docker push vikasshaiva/demoobook:v1'
                 }
             }
         }
-
 
         stage('Run Container') {
             steps {
